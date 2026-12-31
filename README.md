@@ -19,3 +19,6 @@ CLI: `python cli.py sample.py`  Tests: `python -m pytest`
 ## Limitations
 Python only. The rule set is small and can miss bugs or give false positives.
 AI suggestions must be reviewed before use.
+## Screenshot
+<img width="1917" height="873" alt="image" src="https://github.com/user-attachments/assets/39c776b9-961f-4287-8b90-a16ac10ce740" />
+
