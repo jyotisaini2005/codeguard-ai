@@ -1,3 +1,4 @@
+import pandas as pd
 import streamlit as st
 
 from codeguard.analyzer import analyze, auto_fix
@@ -7,6 +8,16 @@ from codeguard.llm import ai_review
 st.set_page_config(page_title="CodeGuard AI", page_icon="🐞", layout="wide")
 st.title("CodeGuard AI")
 st.write("Find bugs in Python code, see how serious they are and fix them.")
+
+COLORS = {"Critical": "#b91c1c", "High": "#dc2626", "Medium": "#b45309", "Low": "#1d4ed8"}
+
+
+def show(issues):
+    table = pd.DataFrame([i.to_dict() for i in issues])
+    styled = table.style.map(lambda s: f"background-color: {COLORS[s]}; color: white",
+                             subset=["severity"])
+    st.dataframe(styled, width="stretch", hide_index=True)
+
 
 paste, repo = st.tabs(["Check code", "Scan GitHub repo"])
 
@@ -18,12 +29,13 @@ with paste:
     if st.button("Check for bugs") and code.strip():
         issues = analyze(code)
         if issues:
-            st.dataframe([i.to_dict() for i in issues], width="stretch")
+            st.error(f"{len(issues)} issue(s) found")
+            show(issues)
         else:
             st.success("No issues matched the current rules.")
         fixed = auto_fix(code)
         if fixed != code:
-            st.subheader("Corrected code (safe fixes only)")
+            st.success("Corrected code (safe fixes only)")
             st.code(fixed, language="python")
         if use_ai:
             try:
@@ -40,6 +52,6 @@ with repo:
             st.write(f"Scanned {count} Python files, {len(results)} with issues.")
             for path, issues in results.items():
                 with st.expander(f"{path} ({len(issues)})"):
-                    st.dataframe([i.to_dict() for i in issues], width="stretch")
+                    show(issues)
         except (ValueError, OSError) as e:
             st.error(str(e))
